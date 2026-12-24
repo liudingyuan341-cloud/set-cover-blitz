@@ -123,29 +123,33 @@ def solve_one(U, raw):
             if depth < best:
                 best = depth
             return
-        # lower bounds
-        lb = packing_lb(rem)
-        if depth + lb >= best:
-            return
         # memo
         prev = memo.get(rem)
         if prev is not None and prev <= depth:
             return
         memo[rem] = depth
+        # lower bounds
+        lb = packing_lb(rem)
+        size_lb = (rem.bit_count() + maxgain0 - 1) // maxgain0
+        if size_lb > lb:
+            lb = size_lb
+        if depth + lb >= best:
+            return
         # branch element: fewest covering sets (count sets hitting rem)
-        best_e = -1; best_opts = None
+        best_opts = None
         x = rem
         while x:
             b = x & -x
             e = b.bit_length() - 1
-            opts = [s for s in esets[e] if s & rem]
+            # Since e is uncovered, every precomputed set containing it is an option.
+            opts = esets[e]
             if best_opts is None or len(opts) < len(best_opts):
-                best_e = e; best_opts = opts
+                best_opts = opts
                 if len(opts) <= 2:
                     break
             x ^= b
-        best_opts.sort(key=lambda s: -(s & rem).bit_count())
-        for s in best_opts:
+        branch_opts = sorted(best_opts, key=lambda s: -(s & rem).bit_count())
+        for s in branch_opts:
             dfs(rem & ~s, depth + 1)
             if depth + lb >= best:
                 return
