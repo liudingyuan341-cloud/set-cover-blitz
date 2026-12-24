@@ -158,7 +158,22 @@ def solve_one(U, raw):
     return best
 
 def main():
-    data = list(map(int, sys.stdin.buffer.read().split()))
+    import os
+    raw_in = None
+    out_path = None
+    try:
+        names = os.listdir("/input")
+        ins = [n for n in names if n.endswith(".in")]
+        if ins:
+            name = ins[0]
+            with open(os.path.join("/input", name), "rb") as f:
+                raw_in = f.read()
+            out_path = os.path.join("/output", name[:-3] + ".out")
+    except OSError:
+        raw_in = None
+    if raw_in is None:
+        raw_in = sys.stdin.buffer.read()
+    data = list(map(int, raw_in.split()))
     if not data:
         return
     p = 0
@@ -175,7 +190,14 @@ def main():
             if m:
                 raw.append(m)
         out.append(str(solve_one(U, raw)) if U else "0")
-    sys.stdout.write("\n".join(out) + "\n")
+    text = "\n".join(out) + "\n"
+    if out_path:
+        import os
+        os.makedirs("/output", exist_ok=True)
+        with open(out_path, "w") as f:
+            f.write(text)
+    else:
+        sys.stdout.write(text)
 
 if __name__ == "__main__":
     main()
